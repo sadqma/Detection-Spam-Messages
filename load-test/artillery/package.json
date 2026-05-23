@@ -1,0 +1,14 @@
+{
+  "name": "spam-detector-artillery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Artillery stress tests for spam detection API",
+  "scripts": {
+    "stress": "artillery run spam-stress.yml",
+    "spike": "artillery run spam-spike.yml",
+    "stress:report": "artillery run spam-stress.yml --output report.json && artillery report report.json --output report.html && echo 'Open report.html'"
+  },
+  "devDependencies": {
+    "artillery": "^2.0.21"
+  }
+}

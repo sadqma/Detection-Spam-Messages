@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spam Message Detector</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #141210;
+      --bg-input: #0c0b0a;
+      --card: #1f1d1a;
+      --card-border: #3d3832;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --accent: #0d9488;
+      --accent-hover: #14b8a6;
+      --spam: #e11d48;
+      --ham: #10b981;
+      --chart-ham: #34d399;
+      --chart-spam: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(13, 148, 136, 0.12), transparent 50%),
+                        radial-gradient(ellipse at 80% 100%, rgba(225, 29, 72, 0.08), transparent 45%);
+      color: var(--text);
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .team {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .subtitle { color: var(--muted); margin-bottom: 28px; margin-top: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    textarea, input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button.primary {
+      padding: 11px 28px;
+      font-size: 15px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .examples {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .examples button.ghost {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--accent-hover);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .examples button.ghost:hover {
+      border-color: var(--accent);
+      background: rgba(13, 148, 136, 0.1);
+    }
+    .examples button.ghost.spam-btn:hover {
+      border-color: var(--spam);
+      background: rgba(225, 29, 72, 0.1);
+      color: var(--chart-spam);
+    }
+    #result {
+      margin-top: 18px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      min-height: 2rem;
+    }
+    .spam { color: var(--spam); }
+    .ham { color: var(--ham); }
+    .pending { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .text-cell { max-width: 280px; word-break: break-word; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge.spam { background: rgba(225, 29, 72, 0.2); color: var(--chart-spam); }
+    .badge.ham { background: rgba(16, 185, 129, 0.2); color: var(--chart-ham); }
+    .badge.pending { background: rgba(168, 162, 158, 0.15); color: var(--muted); }
+    .chart-wrap { max-width: 300px; margin: 0 auto; }
+    .history-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+    button.danger-ghost {
+      background: transparent;
+      border: 1px solid var(--spam);
+      color: var(--chart-spam);
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button.danger-ghost:hover {
+      background: rgba(225, 29, 72, 0.12);
+    }
+    button.row-delete {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.row-delete:hover {
+      border-color: var(--spam);
+      color: var(--chart-spam);
+      background: rgba(225, 29, 72, 0.08);
+    }
+    td.actions { width: 72px; text-align: right; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h1>Spam Message Detector</h1>
+  <p class="team">Nikita Bulava · Danel Khamit · Alina Khaibrahmanova</p>
+  <p class="subtitle">Event-driven classification via Kafka and machine learning</p>
+
+  <div class="card">
+    <label for="text">Message text</label>
+    <textarea id="text" placeholder="Enter SMS or email content..."></textarea>
+
+    <label for="domain">Sender email / domain</label>
+    <input id="domain" type="text" placeholder="e.g. alex@gmail.com" />
+
+    <div class="btn-row">
+      <button id="analyzeBtn" class="primary" onclick="predict()">Analyze</button>
+    </div>
+
+    <div class="examples">
+      Random samples from Kaggle dataset:
+      <button type="button" class="ghost" onclick="fillExample('ham')">Ham example</button>
+      <button type="button" class="ghost spam-btn" onclick="fillExample('spam')">Spam example</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Request history</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Text</th>
+          <th>Domain</th>
+          <th>Result</th>
+          <th>Confidence</th>
+          <th>Time</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="log"></tbody>
+    </table>
+    <div class="history-footer">
+      <button type="button" id="clearAllBtn" class="danger-ghost">Clear all</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Statistics</h2>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const API = '';
+    const WS_URL = `ws://${location.hostname}:8080`;
+    let ws;
+    let chart = null;
+    let lastChartKey = '';
+    let currentRequestId = null;
+    let localExamples = null;
+
+    async function getLocalExamples() {
+      if (localExamples) return localExamples;
+      const res = await fetch('/dataset-examples.json');
+      if (!res.ok) throw new Error('local examples missing');
+      localExamples = await res.json();
+      return localExamples;
+    }
+
+    function applyExample(ex) {
+      document.getElementById('text').value = ex.text;
+      document.getElementById('domain').value = ex.domain;
+      document.getElementById('result').innerHTML = '';
+    }
+
+    function pickLocalExample(type) {
+      const list = localExamples[type];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function connectWs() {
+      ws = new WebSocket(WS_URL);
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.requestId === currentRequestId) {
+          showResult(data.result, data.confidence);
+          document.getElementById('analyzeBtn').disabled = false;
+          loadLogs();
+        }
+      };
+      ws.onclose = () => setTimeout(connectWs, 2000);
+    }
+
+    async function fillExample(type) {
+      const hamBtn = document.querySelector('.examples button.ghost:not(.spam-btn)');
+      const spamBtn = document.querySelector('.examples button.spam-btn');
+      const btn = type === 'spam' ? spamBtn : hamBtn;
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Loading…';
+
+      try {
+        const res = await fetch(`${API}/api/examples/${type}`);
+        if (res.ok) {
+          applyExample(await res.json());
+        } else {
+          await getLocalExamples();
+          applyExample(pickLocalExample(type));
+        }
+      } catch {
+        try {
+          await getLocalExamples();
+          applyExample(pickLocalExample(type));
+        } catch {
+          document.getElementById('result').innerHTML =
+            '<span class="spam">Could not load examples. Restart API (npm start) and refresh.</span>';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    }
+
+    async function predict() {
+      const text = document.getElementById('text').value.trim();
+      const domain = document.getElementById('domain').value.trim();
+      if (!text) return;
+
+      currentRequestId = crypto.randomUUID();
+      document.getElementById('analyzeBtn').disabled = true;
+      document.getElementById('result').innerHTML =
+        '<span class="pending">Processing via Kafka…</span>';
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ requestId: currentRequestId }));
+      }
+
+      try {
+        const res = await fetch(`${API}/api/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, domain, requestId: currentRequestId }),
+        });
+        if (!res.ok) throw new Error('Request failed');
+      } catch {
+        document.getElementById('result').innerHTML =
+          '<span class="spam">Error: could not reach API</span>';
+        document.getElementById('analyzeBtn').disabled = false;
+      }
+    }
+
+    function showResult(result, confidence) {
+      const cls = result === 'Spam' ? 'spam' : 'ham';
+      const conf = confidence != null
+        ? ` (${(confidence * 100).toFixed(1)}% confidence)`
+        : '';
+      document.getElementById('result').innerHTML =
+        `<span class="${cls}">${result}${conf}</span>`;
+    }
+
+    async function deleteLog(requestId) {
+      if (!requestId) return;
+      try {
+        const res = await fetch(
+          `${API}/api/logs/${encodeURIComponent(requestId)}`,
+          { method: 'DELETE' }
+        );
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          alert(body.error || `Delete failed (${res.status}). Restart API: npm start`);
+          return;
+        }
+        await loadLogs();
+      } catch {
+        alert('Delete failed — check that API is running.');
+      }
+    }
+
+    async function clearAllLogs() {
+      if (!confirm('Delete all request history?')) return;
+      try {
+        const res = await fetch(`${API}/api/logs`, { method: 'DELETE' });
+        if (!res.ok) {
+          alert(`Clear failed (${res.status}). Restart API: npm start`);
+          return;
+        }
+        await loadLogs();
+      } catch {
+        alert('Clear failed — check that API is running.');
+      }
+    }
+
+    async function loadLogs() {
+      try {
+        const res = await fetch(`${API}/api/logs`);
+        if (!res.ok) return;
+        const rows = await res.json();
+        const tbody = document.getElementById('log');
+        tbody.innerHTML = rows.length === 0
+          ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">No requests yet</td></tr>'
+          : rows.map((r) => {
+          const badge = r.result
+            ? `<span class="badge ${r.result.toLowerCase()}">${r.result}</span>`
+            : `<span class="badge pending">${r.status}</span>`;
+          const conf = r.confidence != null
+            ? `${(r.confidence * 100).toFixed(1)}%`
+            : '—';
+          const time = new Date(r.created_at).toLocaleString();
+          return `<tr>
+            <td class="text-cell">${escapeHtml(r.text.slice(0, 80))}${r.text.length > 80 ? '…' : ''}</td>
+            <td>${escapeHtml(r.domain || '—')}</td>
+            <td>${badge}</td>
+            <td>${conf}</td>
+            <td>${time}</td>
+            <td class="actions">
+              <button type="button" class="row-delete" data-request-id="${escapeAttr(r.request_id)}">Delete</button>
+            </td>
+          </tr>`;
+        }).join('');
+        updateChart(rows);
+      } catch {
+        /* ignore */
+      }
+    }
+
+    function escapeAttr(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;');
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function updateChart(rows) {
+      const done = rows.filter((r) => r.result);
+      const spam = done.filter((r) => r.result === 'Spam').length;
+      const ham = done.filter((r) => r.result === 'Ham').length;
+      const key = `${ham}:${spam}:${done.length}`;
+
+      if (key === lastChartKey && chart) return;
+      lastChartKey = key;
+
+      const ctx = document.getElementById('chart');
+      if (chart) {
+        chart.data.datasets[0].data = [ham, spam];
+        chart.update('none');
+        return;
+      }
+
+      chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Ham', 'Spam'],
+          datasets: [{
+            data: [ham, spam],
+            backgroundColor: ['#34d399', '#fb7185'],
+            borderColor: ['#1f1d1a', '#1f1d1a'],
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          animation: false,
+          plugins: {
+            legend: { labels: { color: '#fafaf9' } },
+          },
+        },
+      });
+    }
+
+    document.getElementById('log').addEventListener('click', (e) => {
+      const btn = e.target.closest('.row-delete');
+      if (btn?.dataset.requestId) deleteLog(btn.dataset.requestId);
+    });
+    document.getElementById('clearAllBtn').addEventListener('click', clearAllLogs);
+
+    connectWs();
+    getLocalExamples().catch(() => {});
+    loadLogs();
+  </script>
+</body>
+</html>

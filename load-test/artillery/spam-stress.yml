@@ -1,0 +1,65 @@
+# Artillery stress test — spam detection API
+# Run: npm run stress   (from load-test/artillery)
+# Requires: docker compose up, ML consumer, API (npm start)
+
+config:
+  target: "{{ $processEnvironment.TARGET || 'http://localhost:3000' }}"
+  processor: "./processor.js"
+  plugins:
+    expect: {}
+  phases:
+  # Phase 1 — warm-up
+  - duration: 30
+    arrivalRate: 5
+    name: Warm up
+  # Phase 2 — ramp stress
+  - duration: 60
+    arrivalRate: 10
+    rampTo: 40
+    name: Ramp up
+  # Phase 3 — sustained peak
+  - duration: 90
+    arrivalRate: 50
+    name: Sustained peak
+  # Phase 4 — cool down
+  - duration: 30
+    arrivalRate: 5
+    name: Cool down
+  defaults:
+    headers:
+      Content-Type: application/json
+
+scenarios:
+  - name: Enqueue spam classification
+    weight: 85
+    flow:
+      - function: randomMessage
+      - post:
+          url: /api/predict
+          json:
+            text: "{{ text }}"
+            domain: "{{ domain }}"
+            requestId: "{{ requestId }}"
+          expect:
+            - statusCode: 202
+            - contentType: json
+            - hasProperty: requestId
+
+  - name: Health check
+    weight: 10
+    flow:
+      - get:
+          url: /api/health
+          expect:
+            - statusCode:
+                - 200
+                - 503
+
+  - name: Fetch prediction logs
+    weight: 5
+    flow:
+      - get:
+          url: /api/logs
+          expect:
+            - statusCode: 200
+            - contentType: json

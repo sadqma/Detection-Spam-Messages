@@ -1,0 +1,34 @@
+# Short spike test — quick burst to find breaking point
+# Run: npm run spike
+
+config:
+  target: "{{ $processEnvironment.TARGET || 'http://localhost:3000' }}"
+  processor: "./processor.js"
+  plugins:
+    expect: {}
+  phases:
+  - duration: 20
+    arrivalRate: 1
+    name: Baseline
+  - duration: 30
+    arrivalRate: 80
+    name: Spike
+  - duration: 20
+    arrivalRate: 1
+    name: Recovery
+  defaults:
+    headers:
+      Content-Type: application/json
+
+scenarios:
+  - name: Predict burst
+    flow:
+      - function: randomMessage
+      - post:
+          url: /api/predict
+          json:
+            text: "{{ text }}"
+            domain: artillery-spike.test
+            requestId: "{{ requestId }}"
+          expect:
+            - statusCode: 202

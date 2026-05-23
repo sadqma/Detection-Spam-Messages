@@ -1,0 +1,23 @@
+node_modules/
+**/node_modules/
+.env
+**/.env
+__pycache__/
+*.pyc
+.venv/
+**/.venv/
+venv/
+ml/artifacts/*.pkl
+.DS_Store
+ml/.matplotlib/
+
+# Dataset from Kaggle (see data/README.md)
+data/spam.csv
+data/raw/
+data/.kaggle_download/
+data/curated-examples.json
+
+# Artillery reports
+load-test/artillery/report.json
+load-test/artillery/report.html
+load-test/artillery/node_modules/
