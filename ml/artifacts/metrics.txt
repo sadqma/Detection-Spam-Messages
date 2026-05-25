@@ -1,15 +1,21 @@
-Accuracy: 0.9722
-F1 (spam): 0.8848
+Model: Logistic Regression (TF-IDF + Logistic Regression)
+Accuracy: 0.9776
+Precision (spam): 1.0000
+Recall (spam): 0.8322
+F1 (spam): 0.9084
+F1 (macro): 0.9478
+Confusion matrix:
+[[966   0]
+ [ 25 124]]
 
-              precision    recall  f1-score   support
 
-         Ham       0.97      1.00      0.98       966
-        Spam       0.99      0.80      0.88       149
-
-    accuracy                           0.97      1115
-   macro avg       0.98      0.90      0.93      1115
-weighted avg       0.97      0.97      0.97      1115
-
+Model: Naive Bayes (TF-IDF + Multinomial Naive Bayes)
+Accuracy: 0.9758
+Precision (spam): 0.9919
+Recall (spam): 0.8255
+F1 (spam): 0.9011
+F1 (macro): 0.9437
 Confusion matrix:
 [[965   1]
- [ 30 119]]
+ [ 26 123]]
+

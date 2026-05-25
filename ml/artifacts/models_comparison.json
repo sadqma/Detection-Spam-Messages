@@ -1,0 +1,109 @@
+{
+  "dataset": "spam.csv",
+  "test_size": 1115,
+  "train_size": 4459,
+  "models": [
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression",
+      "algorithm": "TF-IDF + Logistic Regression",
+      "accuracy": 0.9776,
+      "precision_spam": 1.0,
+      "recall_spam": 0.8322,
+      "f1_spam": 0.9084,
+      "f1_macro": 0.9478,
+      "ham_precision": 0.9748,
+      "ham_recall": 1.0,
+      "spam_precision": 1.0,
+      "spam_recall": 0.8322,
+      "confusion_matrix": [
+        [
+          966,
+          0
+        ],
+        [
+          25,
+          124
+        ]
+      ],
+      "classification_report": {
+        "Ham": {
+          "precision": 0.9747729566094854,
+          "recall": 1.0,
+          "f1-score": 0.9872253449156873,
+          "support": 966.0
+        },
+        "Spam": {
+          "precision": 1.0,
+          "recall": 0.8322147651006712,
+          "f1-score": 0.9084249084249084,
+          "support": 149.0
+        },
+        "accuracy": 0.9775784753363229,
+        "macro avg": {
+          "precision": 0.9873864783047427,
+          "recall": 0.9161073825503356,
+          "f1-score": 0.9478251266702978,
+          "support": 1115.0
+        },
+        "weighted avg": {
+          "precision": 0.9781441041118949,
+          "recall": 0.9775784753363229,
+          "f1-score": 0.9766950623711795,
+          "support": 1115.0
+        }
+      }
+    },
+    {
+      "id": "naive_bayes",
+      "name": "Naive Bayes",
+      "algorithm": "TF-IDF + Multinomial Naive Bayes",
+      "accuracy": 0.9758,
+      "precision_spam": 0.9919,
+      "recall_spam": 0.8255,
+      "f1_spam": 0.9011,
+      "f1_macro": 0.9437,
+      "ham_precision": 0.9738,
+      "ham_recall": 0.999,
+      "spam_precision": 0.9919,
+      "spam_recall": 0.8255,
+      "confusion_matrix": [
+        [
+          965,
+          1
+        ],
+        [
+          26,
+          123
+        ]
+      ],
+      "classification_report": {
+        "Ham": {
+          "precision": 0.9737638748738647,
+          "recall": 0.9989648033126294,
+          "f1-score": 0.9862033725089423,
+          "support": 966.0
+        },
+        "Spam": {
+          "precision": 0.9919354838709677,
+          "recall": 0.825503355704698,
+          "f1-score": 0.9010989010989011,
+          "support": 149.0
+        },
+        "accuracy": 0.9757847533632287,
+        "macro avg": {
+          "precision": 0.9828496793724162,
+          "recall": 0.9122340795086636,
+          "f1-score": 0.9436511368039218,
+          "support": 1115.0
+        },
+        "weighted avg": {
+          "precision": 0.9761921885425359,
+          "recall": 0.9757847533632287,
+          "f1-score": 0.9748306673608741,
+          "support": 1115.0
+        }
+      }
+    }
+  ]
+}

@@ -9,20 +9,21 @@
 | ML Consumer | Python, scikit-learn, kafka-python | Inference worker |
 | Message Bus | Apache Kafka 7.5 | Async decoupling between API and ML |
 | Database | PostgreSQL 15 | Prediction audit log |
-| ML Model | TF-IDF + Logistic Regression | Binary spam/ham classification |
+| ML Models | TF-IDF + Logistic Regression; TF-IDF + Naive Bayes | Parallel inference, metrics in `models_comparison.json` |
 
 ## Kafka topics
 
 - **spam-input** — API produces `{ requestId, text, domain, length, timestamp }`
-- **spam-output** — ML consumer produces `{ requestId, result, confidence }`
+- **spam-output** — ML consumer produces `{ requestId, result, confidence, primaryModel, models }`
 
 ## Data flow
 
 1. User submits text in the web UI.
 2. API stores a `pending` row in PostgreSQL (keyed by `request_id`).
 3. API publishes to `spam-input`.
-4. ML consumer loads `spam_model.pkl`, predicts, publishes to `spam-output`.
-5. API consumer updates the row to `done` and pushes result via WebSocket.
+4. ML consumer loads both `.pkl` artifacts, predicts with each model, publishes combined result to `spam-output`.
+5. API consumer updates the row to `done` (including `models_json`) and pushes result via WebSocket.
+6. Static metrics for the diploma comparison table are served from `GET /api/models` (reads `ml/artifacts/models_comparison.json`).
 
 ## Design decisions
 

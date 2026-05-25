@@ -112,7 +112,7 @@ def main() -> None:
         json.dumps(pools, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Curated pools: {len(pools['ham'])} ham, {len(pools['spam'])} spam -> {CURATED_PATH}")
+    print(f"Curated pools: {len(pools['ham'])} ham, {len(pools['spam'])} spam -> {CURATED_PATH.name}")
 
     web = {
         "ham": [
@@ -125,7 +125,7 @@ def main() -> None:
         ],
     }
     WEB_PATH.write_text(json.dumps(web, ensure_ascii=False), encoding="utf-8")
-    print(f"Web fallback: {len(web['ham'])} ham, {len(web['spam'])} spam -> {WEB_PATH}")
+    print(f"Web fallback: {len(web['ham'])} ham, {len(web['spam'])} spam -> {WEB_PATH.name}")
 
 
 if __name__ == "__main__":

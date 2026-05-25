@@ -1,6 +1,6 @@
 # Detection Spam Messages — Diploma Project
 
-Event-driven spam classification using **Apache Kafka**, **ML** (TF-IDF + Logistic Regression), and a **web demo**.
+Event-driven spam classification using **Apache Kafka**, **two ML models** (TF-IDF + Logistic Regression and TF-IDF + Naive Bayes), **metrics comparison**, and a **web demo**.
 
 **Team:** Nikita Bulava · Danel Khamit · Alina Khaibrahmanova
 
@@ -39,7 +39,7 @@ Wait ~30s for Postgres and Kafka (topics are created automatically).
 cd ml
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python train_model.py
+python train_model.py   # trains both models + models_comparison.json
 cd ..
 python3 scripts/build_web_examples.py
 ```
@@ -71,7 +71,8 @@ http://localhost:3000
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/health` | Service health |
-| POST | `/api/predict` | Enqueue classification |
+| GET | `/api/models` | Test-set metrics for both trained models |
+| POST | `/api/predict` | Enqueue classification (both models via Kafka) |
 | GET | `/api/examples/:type` | Random example (`ham` or `spam`) |
 | GET | `/api/logs` | Last 50 predictions |
 | DELETE | `/api/logs/:requestId` | Delete one entry |

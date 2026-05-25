@@ -1,12 +1,29 @@
 # Detection Spam Messages
 
-Diploma project: spam detection with **Kafka**, **ML**, and a **web demo**.
+Diploma project: spam detection with **Kafka**, **two ML models** (Logistic Regression + Naive Bayes), **metrics comparison**, and a **web demo**.
 
 **Team:** Nikita Bulava · Danel Khamit · Alina Khaibrahmanova
 
 Full instructions: [docs/README.md](docs/README.md)
 
 ## Quick start
+
+**Windows (PowerShell)** — use `;` instead of `&&`:
+
+```powershell
+docker compose up -d
+
+cd ml; pip install -r requirements.txt; python train_model.py
+cd ..; python scripts/build_web_examples.py
+
+# Terminal 2 — ML consumer
+cd services\ml-consumer; pip install -r requirements.txt; python consumer.py
+
+# Terminal 3 — API
+cd services\api; npm install; npm start
+```
+
+**macOS / Linux (bash):**
 
 ```bash
 # 1. Put spam.csv in data/ (see data/README.md — Kaggle download)

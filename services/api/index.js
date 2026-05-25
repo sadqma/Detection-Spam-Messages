@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const { WebSocketServer } = require('ws');
@@ -13,6 +14,10 @@ const WS_PORT = Number(process.env.WS_PORT) || 8080;
 const KAFKA_BROKER = process.env.KAFKA_BROKER || 'localhost:9092';
 const INPUT_TOPIC = process.env.KAFKA_INPUT_TOPIC || 'spam-input';
 const OUTPUT_TOPIC = process.env.KAFKA_OUTPUT_TOPIC || 'spam-output';
+const COMPARISON_PATH = path.join(
+  __dirname,
+  '../../ml/artifacts/models_comparison.json'
+);
 
 const app = express();
 app.use(express.json());
@@ -104,6 +109,20 @@ app.post('/api/predict', async (req, res) => {
   res.status(202).json({ status: 'processing', requestId });
 });
 
+app.get('/api/models', (_req, res) => {
+  try {
+    if (!fs.existsSync(COMPARISON_PATH)) {
+      return res.status(404).json({
+        error: 'Model metrics not found. Run: python ml/train_model.py',
+      });
+    }
+    const data = JSON.parse(fs.readFileSync(COMPARISON_PATH, 'utf-8'));
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/examples/:type', (req, res) => {
   const type = req.params.type?.toLowerCase();
   if (type !== 'ham' && type !== 'spam') {
@@ -118,7 +137,7 @@ app.get('/api/examples/:type', (req, res) => {
 
 app.get('/api/logs', async (_req, res) => {
   const { rows } = await pool.query(
-    `SELECT request_id, text, domain, length, result, confidence, status, created_at
+    `SELECT request_id, text, domain, length, result, confidence, models_json, status, created_at
      FROM predictions
      ORDER BY created_at DESC
      LIMIT 50`
@@ -152,18 +171,31 @@ async function startResultConsumer() {
   await consumer.run({
     eachMessage: async ({ message }) => {
       const payload = JSON.parse(message.value.toString());
-      const { requestId, result, confidence } = payload;
+      const { requestId, result, confidence, models, primaryModel } = payload;
 
       await pool.query(
         `UPDATE predictions
-         SET result = $1, confidence = $2, status = 'done'
-         WHERE request_id = $3`,
-        [result, confidence ?? null, requestId]
+         SET result = $1, confidence = $2, models_json = $3, status = 'done'
+         WHERE request_id = $4`,
+        [
+          result,
+          confidence ?? null,
+          models ? JSON.stringify(models) : null,
+          requestId,
+        ]
       );
 
       const ws = clients.get(requestId);
       if (ws && ws.readyState === 1) {
-        ws.send(JSON.stringify({ requestId, result, confidence }));
+        ws.send(
+          JSON.stringify({
+            requestId,
+            result,
+            confidence,
+            models,
+            primaryModel,
+          })
+        );
         clients.delete(requestId);
       }
     },

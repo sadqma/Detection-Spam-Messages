@@ -18,9 +18,14 @@ async function initDB() {
       length INTEGER NOT NULL,
       result VARCHAR(10),
       confidence REAL,
+      models_json JSONB,
       status VARCHAR(20) NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+  await pool.query(`
+    ALTER TABLE predictions
+    ADD COLUMN IF NOT EXISTS models_json JSONB
   `);
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_predictions_created_at

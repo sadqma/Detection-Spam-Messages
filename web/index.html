@@ -1,147 +1,273 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Spam Message Detector</title>
+  <title>Detection Spam Messages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #141210;
-      --bg-input: #0c0b0a;
-      --card: #1f1d1a;
-      --card-border: #3d3832;
-      --text: #fafaf9;
-      --muted: #a8a29e;
-      --accent: #0d9488;
-      --accent-hover: #14b8a6;
-      --spam: #e11d48;
-      --ham: #10b981;
-      --chart-ham: #34d399;
-      --chart-spam: #fb7185;
+      --bg: #f7f7f4;
+      --bg-input: #ffffff;
+      --card: #ffffff;
+      --card-muted: #efeee9;
+      --card-border: #cdcdc9;
+      --text: #26251e;
+      --muted: #7a7974;
+      --accent: #f54e00;
+      --accent-hover: #e04500;
+      --accent-soft: rgba(245, 78, 0, 0.1);
+      --spam: #b42318;
+      --ham: #34785c;
+      --chart-ham: #34785c;
+      --chart-spam: #f54e00;
+      --shadow: 0 8px 30px rgba(38, 37, 30, 0.06);
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      background-image: radial-gradient(ellipse at 20% 0%, rgba(13, 148, 136, 0.12), transparent 50%),
-                        radial-gradient(ellipse at 80% 100%, rgba(225, 29, 72, 0.08), transparent 45%);
+      background-image:
+        radial-gradient(ellipse at 10% -10%, rgba(245, 78, 0, 0.08), transparent 45%),
+        radial-gradient(ellipse at 90% 110%, rgba(52, 120, 92, 0.06), transparent 40%);
       color: var(--text);
-      max-width: 900px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 32px 20px 48px;
-      line-height: 1.5;
+      padding: 40px 24px 64px;
+      line-height: 1.55;
       min-height: 100vh;
     }
+    .hero { margin-bottom: 32px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
     h1 {
-      margin: 0 0 4px;
-      font-size: 1.85rem;
+      margin: 0 0 6px;
+      font-size: 2.25rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
     }
     .team {
-      margin: 0 0 10px;
-      font-size: 0.8rem;
+      margin: 0 0 8px;
+      font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 400;
     }
-    .subtitle { color: var(--muted); margin-bottom: 28px; margin-top: 0; }
+    .subtitle { color: var(--muted); margin: 0; max-width: 640px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 22px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-      color: var(--text);
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      margin: -8px 0 16px;
+      font-size: 0.875rem;
+      color: var(--muted);
     }
     label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       margin-bottom: 6px;
       color: var(--muted);
+      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
-    textarea, input {
+    textarea, input, select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border: 1px solid var(--card-border);
       border-radius: 10px;
       background: var(--bg-input);
       color: var(--text);
       font-size: 14px;
+      font-family: inherit;
       margin-bottom: 14px;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     textarea:focus, input:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    textarea { min-height: 110px; resize: vertical; }
+    textarea { min-height: 120px; resize: vertical; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button.primary {
-      padding: 11px 28px;
+      padding: 12px 28px;
       font-size: 15px;
       cursor: pointer;
       background: var(--accent);
-      color: white;
+      color: #fff;
       border: none;
       border-radius: 10px;
       font-weight: 600;
-      transition: background 0.15s;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
     }
     button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-    button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary:active:not(:disabled) { transform: scale(0.98); }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .examples {
       margin-top: 14px;
       font-size: 13px;
       color: var(--muted);
     }
     .examples button.ghost {
-      background: transparent;
+      background: var(--bg);
       border: 1px solid var(--card-border);
-      color: var(--accent-hover);
-      padding: 6px 14px;
+      color: var(--text);
+      padding: 7px 14px;
       font-size: 13px;
       font-weight: 500;
       border-radius: 8px;
       cursor: pointer;
       margin-right: 8px;
       margin-top: 6px;
+      font-family: inherit;
       transition: border-color 0.15s, background 0.15s;
     }
     .examples button.ghost:hover {
-      border-color: var(--accent);
-      background: rgba(13, 148, 136, 0.1);
+      border-color: var(--ham);
+      background: rgba(52, 120, 92, 0.08);
     }
     .examples button.ghost.spam-btn:hover {
-      border-color: var(--spam);
-      background: rgba(225, 29, 72, 0.1);
-      color: var(--chart-spam);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
-    #result {
-      margin-top: 18px;
-      font-size: 1.45rem;
+    #result { margin-top: 20px; }
+    .prediction-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .pred-card {
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+    .pred-card .model-name {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .pred-card .verdict {
+      font-size: 1.25rem;
       font-weight: 700;
-      min-height: 2rem;
+    }
+    .pred-card .conf {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .agreement {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .agreement.match {
+      background: rgba(52, 120, 92, 0.1);
+      color: var(--ham);
+      border: 1px solid rgba(52, 120, 92, 0.25);
+    }
+    .agreement.split {
+      background: rgba(245, 78, 0, 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(245, 78, 0, 0.25);
     }
     .spam { color: var(--spam); }
     .ham { color: var(--ham); }
     .pending { color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .metrics-table th, .metrics-table td {
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .metrics-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metrics-table tr:last-child td { border-bottom: none; }
+    .metrics-table .best {
+      color: var(--ham);
+      font-weight: 600;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .chart-row { grid-template-columns: 1fr; }
+    }
+    .chart-box { position: relative; height: 260px; }
+    table.log-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .log-table th, .log-table td {
       border-bottom: 1px solid var(--card-border);
       padding: 10px 8px;
       text-align: left;
       vertical-align: top;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    .text-cell { max-width: 280px; word-break: break-word; }
+    .log-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .text-cell { max-width: 200px; word-break: break-word; }
+    .models-cell { font-size: 12px; color: var(--muted); max-width: 180px; }
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -151,10 +277,9 @@
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
-    .badge.spam { background: rgba(225, 29, 72, 0.2); color: var(--chart-spam); }
-    .badge.ham { background: rgba(16, 185, 129, 0.2); color: var(--chart-ham); }
-    .badge.pending { background: rgba(168, 162, 158, 0.15); color: var(--muted); }
-    .chart-wrap { max-width: 300px; margin: 0 auto; }
+    .badge.spam { background: rgba(180, 35, 24, 0.12); color: var(--spam); }
+    .badge.ham { background: rgba(52, 120, 92, 0.12); color: var(--ham); }
+    .badge.pending { background: var(--card-muted); color: var(--muted); }
     .history-footer {
       display: flex;
       justify-content: flex-end;
@@ -162,93 +287,118 @@
       padding-top: 12px;
       border-top: 1px solid var(--card-border);
     }
-    button.danger-ghost {
+    button.danger-ghost, button.row-delete {
       background: transparent;
-      border: 1px solid var(--spam);
-      color: var(--chart-spam);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
       padding: 8px 16px;
       font-size: 13px;
       border-radius: 8px;
       cursor: pointer;
+      font-family: inherit;
       font-weight: 500;
     }
-    button.danger-ghost:hover {
-      background: rgba(225, 29, 72, 0.12);
+    button.danger-ghost {
+      border-color: rgba(180, 35, 24, 0.4);
+      color: var(--spam);
     }
-    button.row-delete {
-      background: transparent;
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      padding: 4px 10px;
-      font-size: 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+    button.danger-ghost:hover { background: rgba(180, 35, 24, 0.06); }
+    button.row-delete { padding: 4px 10px; font-size: 12px; }
     button.row-delete:hover {
       border-color: var(--spam);
-      color: var(--chart-spam);
-      background: rgba(225, 29, 72, 0.08);
+      color: var(--spam);
     }
     td.actions { width: 72px; text-align: right; white-space: nowrap; }
+    .loading-metrics { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <h1>Spam Message Detector</h1>
-  <p class="team">Nikita Bulava · Danel Khamit · Alina Khaibrahmanova</p>
-  <p class="subtitle">Event-driven classification via Kafka and machine learning</p>
+  <header class="hero">
+    <div class="brand"><span class="brand-dot"></span> Diploma Project</div>
+    <h1>Detection Spam Messages</h1>
+    <p class="team">Nikita Bulava · Danel Khamit · Alina Khaibrahmanova</p>
+    <p class="subtitle">
+      Классификация SMS в реальном времени через Kafka с двумя ML-моделями
+      (Logistic Regression и Naive Bayes) и сравнением метрик качества.
+    </p>
+  </header>
 
   <div class="card">
-    <label for="text">Message text</label>
-    <textarea id="text" placeholder="Enter SMS or email content..."></textarea>
+    <h2>Анализ сообщения</h2>
+    <p class="card-desc">Текст отправляется в Kafka; обе модели возвращают вердикт и уверенность.</p>
 
-    <label for="domain">Sender email / domain</label>
-    <input id="domain" type="text" placeholder="e.g. alex@gmail.com" />
+    <label for="text">Текст сообщения</label>
+    <textarea id="text" placeholder="Введите текст SMS или письма..."></textarea>
+
+    <label for="domain">Email / домен отправителя</label>
+    <input id="domain" type="text" placeholder="например alex@gmail.com" />
 
     <div class="btn-row">
-      <button id="analyzeBtn" class="primary" onclick="predict()">Analyze</button>
+      <button id="analyzeBtn" class="primary" onclick="predict()">Проверить</button>
     </div>
 
     <div class="examples">
-      Random samples from Kaggle dataset:
-      <button type="button" class="ghost" onclick="fillExample('ham')">Ham example</button>
-      <button type="button" class="ghost spam-btn" onclick="fillExample('spam')">Spam example</button>
+      Примеры из датасета Kaggle:
+      <button type="button" class="ghost" onclick="fillExample('ham')">Ham</button>
+      <button type="button" class="ghost spam-btn" onclick="fillExample('spam')">Spam</button>
     </div>
 
     <div id="result"></div>
   </div>
 
   <div class="card">
-    <h2>Request history</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Text</th>
-          <th>Domain</th>
-          <th>Result</th>
-          <th>Confidence</th>
-          <th>Time</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="log"></tbody>
-    </table>
-    <div class="history-footer">
-      <button type="button" id="clearAllBtn" class="danger-ghost">Clear all</button>
+    <h2>Сравнение моделей на тестовой выборке</h2>
+    <p class="card-desc">Метрики после обучения на SMS Spam Collection (80/20 split). Лучшее значение в столбце выделено.</p>
+    <div id="metricsContent" class="loading-metrics">Загрузка метрик…</div>
+    <div class="chart-row" id="metricsCharts" style="display:none;margin-top:20px">
+      <div class="chart-box"><canvas id="metricsChart"></canvas></div>
+      <div class="chart-box"><canvas id="f1Chart"></canvas></div>
     </div>
   </div>
 
-  <div class="card">
-    <h2>Statistics</h2>
-    <div class="chart-wrap">
-      <canvas id="chart"></canvas>
+  <div class="grid-2">
+    <div class="card">
+      <h2>История запросов</h2>
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Текст</th>
+            <th>Модели</th>
+            <th>Итог</th>
+            <th>Время</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="log"></tbody>
+      </table>
+      <div class="history-footer">
+        <button type="button" id="clearAllBtn" class="danger-ghost">Очистить всё</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Статистика сессии</h2>
+      <div class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
     </div>
   </div>
 
   <script>
     const API = '';
     const WS_URL = `ws://${location.hostname}:8080`;
+    const METRIC_KEYS = [
+      { key: 'accuracy', label: 'Accuracy' },
+      { key: 'precision_spam', label: 'Precision (spam)' },
+      { key: 'recall_spam', label: 'Recall (spam)' },
+      { key: 'f1_spam', label: 'F1 (spam)' },
+      { key: 'f1_macro', label: 'F1 (macro)' },
+    ];
+
     let ws;
     let chart = null;
+    let metricsChart = null;
+    let f1Chart = null;
     let lastChartKey = '';
     let currentRequestId = null;
     let localExamples = null;
@@ -277,7 +427,7 @@
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.requestId === currentRequestId) {
-          showResult(data.result, data.confidence);
+          showResult(data);
           document.getElementById('analyzeBtn').disabled = false;
           loadLogs();
         }
@@ -291,7 +441,7 @@
       const btn = type === 'spam' ? spamBtn : hamBtn;
       const prev = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Loading…';
+      btn.textContent = 'Загрузка…';
 
       try {
         const res = await fetch(`${API}/api/examples/${type}`);
@@ -307,7 +457,7 @@
           applyExample(pickLocalExample(type));
         } catch {
           document.getElementById('result').innerHTML =
-            '<span class="spam">Could not load examples. Restart API (npm start) and refresh.</span>';
+            '<span class="spam">Не удалось загрузить примеры. Запустите API (npm start).</span>';
         }
       } finally {
         btn.disabled = false;
@@ -323,7 +473,7 @@
       currentRequestId = crypto.randomUUID();
       document.getElementById('analyzeBtn').disabled = true;
       document.getElementById('result').innerHTML =
-        '<span class="pending">Processing via Kafka…</span>';
+        '<span class="pending">Обработка через Kafka…</span>';
 
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ requestId: currentRequestId }));
@@ -338,18 +488,156 @@
         if (!res.ok) throw new Error('Request failed');
       } catch {
         document.getElementById('result').innerHTML =
-          '<span class="spam">Error: could not reach API</span>';
+          '<span class="spam">Ошибка: API недоступен</span>';
         document.getElementById('analyzeBtn').disabled = false;
       }
     }
 
-    function showResult(result, confidence) {
+    function showResult(data) {
+      const { result, confidence, models } = data;
+      const container = document.getElementById('result');
+
+      if (models && Object.keys(models).length > 0) {
+        const entries = Object.values(models);
+        const allSame = entries.every((m) => m.result === entries[0].result);
+        const cards = entries.map((m) => {
+          const cls = m.result === 'Spam' ? 'spam' : 'ham';
+          return `<div class="pred-card">
+            <div class="model-name">${escapeHtml(m.name)}</div>
+            <div class="verdict ${cls}">${m.result}</div>
+            <div class="conf">${(m.confidence * 100).toFixed(1)}% уверенность</div>
+          </div>`;
+        }).join('');
+
+        const agreement = allSame
+          ? '<div class="agreement match">Обе модели согласны</div>'
+          : '<div class="agreement split">Модели дали разные ответы — проверьте вручную</div>';
+
+        container.innerHTML = `<div class="prediction-cards">${cards}</div>${agreement}`;
+        return;
+      }
+
       const cls = result === 'Spam' ? 'spam' : 'ham';
       const conf = confidence != null
-        ? ` (${(confidence * 100).toFixed(1)}% confidence)`
+        ? ` (${(confidence * 100).toFixed(1)}% уверенность)`
         : '';
-      document.getElementById('result').innerHTML =
-        `<span class="${cls}">${result}${conf}</span>`;
+      container.innerHTML = `<span class="${cls}" style="font-size:1.4rem;font-weight:700">${result}${conf}</span>`;
+    }
+
+    function formatModelsCell(modelsJson) {
+      if (!modelsJson) return '—';
+      const models = typeof modelsJson === 'string' ? JSON.parse(modelsJson) : modelsJson;
+      return Object.values(models).map((m) => {
+        const cls = m.result === 'Spam' ? 'spam' : 'ham';
+        return `${m.name}: <span class="${cls}">${m.result}</span>`;
+      }).join('<br>');
+    }
+
+    async function loadModelMetrics() {
+      const el = document.getElementById('metricsContent');
+      const chartsWrap = document.getElementById('metricsCharts');
+
+      try {
+        const res = await fetch(`${API}/api/models`);
+        if (!res.ok) throw new Error('metrics unavailable');
+        const data = await res.json();
+        const models = data.models || [];
+
+        const rows = METRIC_KEYS.map(({ key, label }) => {
+          const values = models.map((m) => m[key]);
+          const best = Math.max(...values);
+          const cells = models.map((m) => {
+            const val = (m[key] * 100).toFixed(2) + '%';
+            const isBest = m[key] === best;
+            return `<td class="${isBest ? 'best' : ''}">${val}</td>`;
+          }).join('');
+          return `<tr><td>${label}</td>${cells}</tr>`;
+        }).join('');
+
+        const headers = models.map((m) =>
+          `<th>${escapeHtml(m.name)}<br><span style="font-weight:400;text-transform:none;letter-spacing:0">${escapeHtml(m.algorithm)}</span></th>`
+        ).join('');
+
+        el.innerHTML = `
+          <p style="font-size:0.85rem;color:var(--muted);margin:0 0 12px">
+            Датасет: ${escapeHtml(data.dataset)} · тест: ${data.test_size} · обучение: ${data.train_size}
+          </p>
+          <table class="metrics-table">
+            <thead><tr><th>Метрика</th>${headers}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+
+        chartsWrap.style.display = 'grid';
+        renderMetricsCharts(models);
+      } catch {
+        el.innerHTML = '<span class="spam">Метрики не найдены. Выполните: <code>python ml/train_model.py</code></span>';
+      }
+    }
+
+    function renderMetricsCharts(models) {
+      const labels = models.map((m) => m.name);
+      const accData = models.map((m) => +(m.accuracy * 100).toFixed(2));
+      const f1Data = models.map((m) => +(m.f1_spam * 100).toFixed(2));
+
+      const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { callback: (v) => v + '%', color: '#7a7974' },
+            grid: { color: 'rgba(205,205,201,0.6)' },
+          },
+          x: {
+            ticks: { color: '#26251e', font: { size: 11 } },
+            grid: { display: false },
+          },
+        },
+      };
+
+      if (metricsChart) metricsChart.destroy();
+      metricsChart = new Chart(document.getElementById('metricsChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Accuracy %',
+            data: accData,
+            backgroundColor: ['rgba(245,78,0,0.85)', 'rgba(52,120,92,0.85)'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          ...commonOpts,
+          plugins: {
+            ...commonOpts.plugins,
+            title: { display: true, text: 'Accuracy', color: '#26251e', font: { size: 13, weight: '600' } },
+          },
+        },
+      });
+
+      if (f1Chart) f1Chart.destroy();
+      f1Chart = new Chart(document.getElementById('f1Chart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'F1 spam %',
+            data: f1Data,
+            backgroundColor: ['rgba(38,37,30,0.75)', 'rgba(122,121,116,0.75)'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          ...commonOpts,
+          plugins: {
+            ...commonOpts.plugins,
+            title: { display: true, text: 'F1 (класс Spam)', color: '#26251e', font: { size: 13, weight: '600' } },
+          },
+        },
+      });
     }
 
     async function deleteLog(requestId) {
@@ -361,26 +649,26 @@
         );
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          alert(body.error || `Delete failed (${res.status}). Restart API: npm start`);
+          alert(body.error || `Ошибка удаления (${res.status})`);
           return;
         }
         await loadLogs();
       } catch {
-        alert('Delete failed — check that API is running.');
+        alert('Ошибка удаления — проверьте API.');
       }
     }
 
     async function clearAllLogs() {
-      if (!confirm('Delete all request history?')) return;
+      if (!confirm('Удалить всю историю запросов?')) return;
       try {
         const res = await fetch(`${API}/api/logs`, { method: 'DELETE' });
         if (!res.ok) {
-          alert(`Clear failed (${res.status}). Restart API: npm start`);
+          alert(`Ошибка (${res.status})`);
           return;
         }
         await loadLogs();
       } catch {
-        alert('Clear failed — check that API is running.');
+        alert('Ошибка — проверьте API.');
       }
     }
 
@@ -391,23 +679,25 @@
         const rows = await res.json();
         const tbody = document.getElementById('log');
         tbody.innerHTML = rows.length === 0
-          ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">No requests yet</td></tr>'
+          ? '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:20px">Запросов пока нет</td></tr>'
           : rows.map((r) => {
           const badge = r.result
             ? `<span class="badge ${r.result.toLowerCase()}">${r.result}</span>`
             : `<span class="badge pending">${r.status}</span>`;
           const conf = r.confidence != null
-            ? `${(r.confidence * 100).toFixed(1)}%`
-            : '—';
+            ? ` ${(r.confidence * 100).toFixed(0)}%`
+            : '';
           const time = new Date(r.created_at).toLocaleString();
+          const modelsCell = r.models_json
+            ? formatModelsCell(r.models_json)
+            : (r.result ? badge + conf : '—');
           return `<tr>
-            <td class="text-cell">${escapeHtml(r.text.slice(0, 80))}${r.text.length > 80 ? '…' : ''}</td>
-            <td>${escapeHtml(r.domain || '—')}</td>
-            <td>${badge}</td>
-            <td>${conf}</td>
+            <td class="text-cell">${escapeHtml(r.text.slice(0, 70))}${r.text.length > 70 ? '…' : ''}</td>
+            <td class="models-cell">${modelsCell}</td>
+            <td>${r.models_json ? badge + conf : badge}</td>
             <td>${time}</td>
             <td class="actions">
-              <button type="button" class="row-delete" data-request-id="${escapeAttr(r.request_id)}">Delete</button>
+              <button type="button" class="row-delete" data-request-id="${escapeAttr(r.request_id)}">×</button>
             </td>
           </tr>`;
         }).join('');
@@ -452,15 +742,15 @@
           labels: ['Ham', 'Spam'],
           datasets: [{
             data: [ham, spam],
-            backgroundColor: ['#34d399', '#fb7185'],
-            borderColor: ['#1f1d1a', '#1f1d1a'],
-            borderWidth: 2,
+            backgroundColor: ['#34785c', '#f54e00'],
+            borderColor: ['#ffffff', '#ffffff'],
+            borderWidth: 3,
           }],
         },
         options: {
           animation: false,
           plugins: {
-            legend: { labels: { color: '#fafaf9' } },
+            legend: { labels: { color: '#26251e' } },
           },
         },
       });
@@ -474,6 +764,7 @@
 
     connectWs();
     getLocalExamples().catch(() => {});
+    loadModelMetrics();
     loadLogs();
   </script>
 </body>
