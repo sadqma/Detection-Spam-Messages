@@ -1,7 +1,9 @@
 """Train two spam classifiers and save comparison metrics."""
 
 import json
+import re
 import joblib
+import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
@@ -12,13 +14,13 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import ConfusionMatrixDisplay
 from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
+from sklearn.pipeline import Pipeline, FeatureUnion
+from sklearn.preprocessing import FunctionTransformer
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 MODEL_LR_PATH = ARTIFACTS_DIR / "spam_model_lr.pkl"
 MODEL_NB_PATH = ARTIFACTS_DIR / "spam_model_nb.pkl"
-# Backward-compatible alias used by older scripts
 MODEL_LEGACY_PATH = ARTIFACTS_DIR / "spam_model.pkl"
 METRICS_PATH = ARTIFACTS_DIR / "metrics.txt"
 COMPARISON_PATH = ARTIFACTS_DIR / "models_comparison.json"
@@ -29,32 +31,65 @@ TFIDF_KWARGS = {
     "stop_words": "english",
 }
 
+SPAM_KEYWORDS = [
+    "won", "win", "winner", "winning",
+    "prize", "reward", "gift", "bonus",
+    "free", "claim", "congratulations", "congrats",
+    "bot", "ai", "robot",
+    "cash", "money", "dollar", "earn",
+    "click", "link", "call now", "act now",
+    "limited", "offer", "deal", "discount",
+    "urgent", "important", "verify", "confirm",
+    "burmalda", "hammam",
+]
+
+
+def extract_features(texts):
+    features = []
+    for text in texts:
+        t = text.lower()
+        row = [
+            len(re.findall(r'\$', text)),
+            len(re.findall(r'!', text)),
+            len(re.findall(r'http\S+', text)),
+            len(re.findall(r'\d{4,}', text)),
+            sum(1 for c in text if c.isupper()) / (len(text) + 1),
+            int(bool(re.search(r'[A-Z]{3,}', text))),
+            len(text),
+            len(text.split()),
+        ]
+        for kw in SPAM_KEYWORDS:
+            row.append(int(kw in t))
+        features.append(row)
+    return np.array(features, dtype=float)
+
+
+def make_pipeline(clf):
+    return Pipeline([
+        ("features", FeatureUnion([
+            ("tfidf", TfidfVectorizer(**TFIDF_KWARGS)),
+            ("manual", FunctionTransformer(extract_features)),
+        ])),
+        ("clf", clf),
+    ])
+
+
 MODEL_SPECS = (
     {
         "id": "logistic_regression",
         "name": "Logistic Regression",
-        "algorithm": "TF-IDF + Logistic Regression",
+        "algorithm": "TF-IDF + Manual Features + Logistic Regression",
         "path": MODEL_LR_PATH,
         "plot": ARTIFACTS_DIR / "confusion_matrix_lr.png",
-        "pipeline": Pipeline(
-            [
-                ("tfidf", TfidfVectorizer(**TFIDF_KWARGS)),
-                ("clf", LogisticRegression(max_iter=1000)),
-            ]
-        ),
+        "pipeline": make_pipeline(LogisticRegression(max_iter=1000)),
     },
     {
         "id": "naive_bayes",
-        "name": "Naive Bayes",
-        "algorithm": "TF-IDF + Multinomial Naive Bayes",
+        "name": "SVM",
+        "algorithm": "TF-IDF + Manual Features + SVM",
         "path": MODEL_NB_PATH,
         "plot": ARTIFACTS_DIR / "confusion_matrix_nb.png",
-        "pipeline": Pipeline(
-            [
-                ("tfidf", TfidfVectorizer(**TFIDF_KWARGS)),
-                ("clf", MultinomialNB()),
-            ]
-        ),
+        "pipeline": make_pipeline(SVC(kernel="linear", probability=True)),
     },
 )
 
@@ -106,14 +141,15 @@ def main() -> None:
         pipeline = spec["pipeline"]
         pipeline.fit(X_train, y_train)
         y_pred = pipeline.predict(X_test)
+        y_proba = pipeline.predict_proba(X_test)[:, 1]
 
         entry = evaluate_predictions(
-            y_test.to_numpy(),
-            y_pred,
-            model_id=spec["id"],
-            display_name=spec["name"],
-            algorithm=spec["algorithm"],
-        )
+        y_true=y_test.to_numpy(),
+        y_pred=y_pred,
+        model_id=spec["id"],
+        display_name=spec["name"],
+        algorithm=spec["algorithm"])   
+        
         comparison["models"].append(entry)
         metrics_blocks.append(format_metrics_text(entry))
 
@@ -131,7 +167,6 @@ def main() -> None:
         )
         print(f"Plot saved: {spec['plot'].name}")
 
-    # Legacy single-model path (Logistic Regression)
     joblib.dump(joblib.load(MODEL_LR_PATH), MODEL_LEGACY_PATH)
     print(f"Legacy alias saved: {MODEL_LEGACY_PATH.name}")
 

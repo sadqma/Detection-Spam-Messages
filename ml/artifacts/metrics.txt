@@ -1,21 +1,29 @@
-Model: Logistic Regression (TF-IDF + Logistic Regression)
-Accuracy: 0.9776
-Precision (spam): 1.0000
-Recall (spam): 0.8322
-F1 (spam): 0.9084
-F1 (macro): 0.9478
+Model: Logistic Regression (TF-IDF + Manual Features + Logistic Regression)
+Accuracy:           0.9812
+Precision (spam):   0.9776
+Recall (spam):      0.8792
+F1 (spam):          0.9258
+F1 (macro):         0.9575
+ROC-AUC:            0.9380
+MCC:                0.9167
+Specificity:        0.9969
+False Positive Rate:0.0031
 Confusion matrix:
-[[966   0]
- [ 25 124]]
+[[963   3]
+ [ 18 131]]
 
 
-Model: Naive Bayes (TF-IDF + Multinomial Naive Bayes)
-Accuracy: 0.9758
-Precision (spam): 0.9919
-Recall (spam): 0.8255
-F1 (spam): 0.9011
-F1 (macro): 0.9437
+Model: SVM (TF-IDF + Manual Features + SVM)
+Accuracy:           0.9901
+Precision (spam):   0.9859
+Recall (spam):      0.9396
+F1 (spam):          0.9622
+F1 (macro):         0.9783
+ROC-AUC:            0.9688
+MCC:                0.9569
+Specificity:        0.9979
+False Positive Rate:0.0021
 Confusion matrix:
-[[965   1]
- [ 26 123]]
+[[964   2]
+ [  9 140]]
 

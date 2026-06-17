@@ -2,7 +2,7 @@
 # Run: npm run spike
 
 config:
-  target: "{{ $processEnvironment.TARGET || 'http://localhost:3000' }}"
+  target: "http://localhost:3000"
   processor: "./processor.js"
   plugins:
     expect: {}

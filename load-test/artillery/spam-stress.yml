@@ -3,7 +3,7 @@
 # Requires: docker compose up, ML consumer, API (npm start)
 
 config:
-  target: "{{ $processEnvironment.TARGET || 'http://localhost:3000' }}"
+  target: "http://localhost:3000"
   processor: "./processor.js"
   plugins:
     expect: {}

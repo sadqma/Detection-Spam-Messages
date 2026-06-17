@@ -13,6 +13,10 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ml"))
+from train_model import extract_features
+
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "spam.csv"
 MODEL_PATH = ROOT / "ml" / "artifacts" / "spam_model.pkl"

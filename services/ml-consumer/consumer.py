@@ -8,6 +8,10 @@ from pathlib import Path
 import joblib
 from kafka import KafkaConsumer, KafkaProducer
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "ml"))
+from train_model import extract_features
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 ARTIFACTS = ROOT / "ml" / "artifacts"
 MODEL_PATHS = {
