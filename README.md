@@ -8,6 +8,48 @@ Detailed docs: [docs/README.md](docs/README.md) · Architecture: [docs/architect
 
 ---
 
+## Project goal
+
+The goal of this project is to build a **spam detection system**
+and compare two machine learning algorithms:
+**Logistic Regression** and **Support Vector Machine (SVM)**.
+
+Both models use **TF-IDF combined with additional text features**,
+including message length, URLs, numbers, and selected keywords.
+
+## How the system works
+
+A user submits a message through the web interface.
+The API sends it to **Apache Kafka**, and a Python consumer
+classifies it using **both trained models**.
+
+Results are stored in **PostgreSQL** and delivered to the browser
+through **WebSocket**.
+
+The web demo allows users to classify messages, compare model
+predictions, view evaluation metrics, and review prediction history.
+
+## Evaluation results
+
+The project uses the **SMS Spam Collection** dataset.
+The saved evaluation results include **4,457 training messages**
+and **1,115 test messages**.
+
+| Model | Accuracy | F1 score for Spam |
+| --- | --- | --- |
+| Logistic Regression | **98.12%** | **0.9258** |
+| SVM | **99.01%** | **0.9622** |
+
+**SVM achieved higher accuracy and spam-class F1 on this test split.**
+
+These results describe performance on the evaluated dataset
+and do not guarantee the same performance on other message sources.
+
+Detailed metrics are available in
+[models_comparison.json](ml/artifacts/models_comparison.json).
+
+---
+
 ## Prerequisites
 
 | Tool | Version |
